@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>سامانه مشاهده اسناد</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#293951;--text:#edf3fb;--muted:#a9b8cb;--accent:#60a5fa;--green:#34d399;--red:#fb7185;--amber:#fbbf24}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172944 0,#0b1220 55%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+    .wrap{width:min(920px,100%);margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+    h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 16px}p{line-height:1.8}.muted{color:var(--muted);font-size:13px}
+    .card{background:linear-gradient(145deg,#142238,#101a2b);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 14px 40px #0003}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#24456c;display:grid;place-items:center;font-size:22px}
+    label{display:block;color:var(--muted);font-size:13px;margin:14px 0 7px}input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid var(--line);background:#0b1525;color:var(--text);font-size:15px;outline:none}
+    input:focus{border-color:var(--accent)}input[type=file]{padding:10px}
+    button{border:0;border-radius:11px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;background:var(--accent);color:#071426}
+    button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#263a56;color:var(--text)}.success{background:#145b49;color:#d9fff3}.danger{background:#63283a;color:#ffe5eb}.warning{background:#604817;color:#fff2c9}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{background:#1c2b42;color:var(--muted)}.tabs button.active{background:#315d8e;color:white}
+    .hidden{display:none!important}.notice{padding:12px 14px;border-radius:11px;margin:12px 0;background:#1c2c43;color:#dceaff;line-height:1.7}.notice.error{background:#482332;color:#ffdce5}.notice.ok{background:#164337;color:#d5fff1}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+    .user-meta{min-width:0;overflow-wrap:anywhere}.pill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;background:#293c56;color:#dceaff;margin-top:5px}.pill.approved{background:#145b49}.pill.rejected{background:#63283a}.pill.pending{background:#604817}
+    .small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.switchline{display:flex;align-items:center;gap:12px;justify-content:space-between}.switchline input{width:20px;height:20px;accent-color:#34d399}
+    .user-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.user-actions button{padding:8px 10px;font-size:12px}
+    .status{font-size:13px;color:var(--muted)}footer{text-align:center;color:#71839a;font-size:12px;margin-top:28px}
+    @media(max-width:560px){.wrap{padding:18px 12px 36px}.card{padding:17px}.top{align-items:flex-start}.row{align-items:flex-start;flex-direction:column}.row .actions{margin-top:0}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">▤</div><div><h1>سامانه مشاهده اسناد</h1><div class="muted">دسترسی کنترل‌شده به فایل PDF</div></div></div>
+    <button id="logoutBtn" class="secondary hidden">خروج</button>
+  </header>
+
+  <main>
+    <section id="authSection" class="card">
+      <h2 id="authTitle">ورود به حساب</h2>
+      <div class="muted">برای ادامه، با ایمیل و رمز عبور وارد شوید یا حساب بسازید.</div>
+      <div id="authMessage" class="notice hidden" role="status"></div>
+      <form id="authForm">
+        <label for="email">ایمیل</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
+        <label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="حداقل ۶ نویسه">
+        <div id="nameField" class="hidden"><label for="displayName">نام نمایشی (اختیاری)</label><input id="displayName" type="text" maxlength="60" placeholder="نام شما"></div>
+        <div class="actions"><button id="authSubmit" type="submit">ورود</button><button id="toggleAuth" class="secondary" type="button">ساخت حساب جدید</button><button id="adminEntry" class="warning" type="button">ورود به بخش مدیریت</button></div>
+      </form>
+    </section>
+
+    <section id="userSection" class="hidden">
+      <div class="card">
+        <h2>حساب کاربری</h2>
+        <div id="userEmail" class="muted"></div>
+        <div id="userMessage" class="notice">در حال بررسی وضعیت حساب...</div>
+        <div id="pdfArea" class="hidden">
+          <p>فایل PDF برای حساب شما آماده است. با زدن دکمه زیر، مجوز یک‌بار دسترسی مصرف می‌شود.</p>
+          <button id="openPdfBtn">دریافت و مشاهده PDF</button>
+          <div class="small" style="margin-top:10px">لینک فایل موقت است. پس از صدور مجوز، امکان دریافت دوباره از سامانه وجود ندارد.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminSection" class="hidden">
+      <div class="card">
+        <h2>پنل مدیریت</h2>
+        <div class="muted">مدیریت حساب‌ها، تنظیم تأیید خودکار و جایگزینی PDF</div>
+        <div id="adminMessage" class="notice hidden"></div>
+        <div class="tabs">
+          <button class="active" data-tab="usersTab">کاربران</button>
+          <button data-tab="settingsTab">تنظیمات و PDF</button>
+        </div>
+        <div id="usersTab">
+          <div class="actions" style="margin:0 0 12px"><button id="refreshUsers" class="secondary">به‌روزرسانی فهرست</button></div>
+          <div id="usersList"><div class="muted">در حال بارگذاری...</div></div>
+        </div>
+        <div id="settingsTab" class="hidden">
+          <div class="switchline">
+            <div><strong>تأیید خودکار کاربران جدید</strong><div class="small">فقط روی حساب‌هایی اثر دارد که از این به بعد ساخته می‌شوند.</div></div>
+            <input id="autoApprove" type="checkbox" aria-label="تأیید خودکار کاربران">
+          </div>
+          <div class="actions"><button id="saveAutoApprove" class="success">ذخیره تنظیم</button></div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+          <h2>جایگزینی فایل PDF</h2>
+          <p class="muted">فایل جدید در فضای خصوصی ذخیره می‌شود. تعویض فایل، مجوز مشاهده مصرف‌شده کاربران را بازنشانی نمی‌کند.</p>
+          <label for="pdfFile">انتخاب فایل PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf">
+          <div class="actions"><button id="uploadPdfBtn">بارگذاری و فعال‌کردن PDF</button></div>
+          <div id="currentPdf" class="small" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>فایل‌ها در فضای خصوصی ذخیره می‌شوند. از اشتراک‌گذاری لینک موقت خودداری کنید.</footer>
+</div>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  // اطلاعات عمومی پروژه Supabase
+  const SUPABASE_URL = "https://essaztyecllpicmaqpop.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_pEXuPVWLWoTaJrBI-0YPXw_Sa9a3YJG";
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  let isSignup = false;
+  let adminLoginMode = false;
+  let currentUser = null;
+  let currentProfile = null;
+
+  function show(el, yes=true){ el.classList.toggle("hidden", !yes); }
+  function message(id, text, type=""){ const el=$(id); el.textContent=text; el.className="notice"+(type ? " "+type : ""); show(el,true); }
+  function clearMessage(id){ show($(id),false); }
+  function escapeHtml(value=""){ return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  $("adminEntry").addEventListener("click", () => {
+    isSignup = false;
+    adminLoginMode = !adminLoginMode;
+    $("authTitle").textContent = adminLoginMode ? "ورود مدیر سامانه" : "ورود به حساب";
+    $("authSubmit").textContent = adminLoginMode ? "ورود مدیر" : "ورود";
+    $("adminEntry").textContent = adminLoginMode ? "بازگشت به ورود کاربران" : "ورود به بخش مدیریت";
+    $("toggleAuth").classList.toggle("hidden", adminLoginMode);
+    show($("nameField"), false);
+    clearMessage("authMessage");
+  });
+
+  $("toggleAuth").addEventListener("click", () => {
+    adminLoginMode = false;
+    $("adminEntry").textContent = "ورود به بخش مدیریت";
+    $("toggleAuth").classList.remove("hidden");
+    isSignup = !isSignup;
+    $("authTitle").textContent = isSignup ? "ساخت حساب کاربری" : "ورود به حساب";
+    $("authSubmit").textContent = isSignup ? "ثبت‌نام" : "ورود";
+    $("toggleAuth").textContent = isSignup ? "بازگشت به ورود" : "ساخت حساب جدید";
+    $("password").autocomplete = isSignup ? "new-password" : "current-password";
+    show($("nameField"), isSignup);
+    clearMessage("authMessage");
+  });
+
+  $("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email=$("email").value.trim();
+    const password=$("password").value;
+    $("authSubmit").disabled=true;
+    try{
+      if(isSignup){
+        const displayName=$("displayName").value.trim();
+        const {data,error}=await supabase.auth.signUp({
+          email,password,
+          options:{data:{username:displayName || ""}, emailRedirectTo: location.origin + location.pathname}
+        });
+        if(error) throw error;
+        if(data.session){ message("authMessage","حساب ساخته شد و وارد شدید. در حال بررسی وضعیت...","ok"); }
+        else { message("authMessage","ثبت‌نام انجام شد. ایمیل خود را باز کنید و لینک تأیید را بزنید؛ سپس به همین سایت برگردید و وارد شوید.","ok"); }
+      }else{
+        const {error}=await supabase.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        await refreshSession();
+        if (adminLoginMode && currentProfile?.role !== "admin") {
+          await supabase.auth.signOut();
+          currentUser = null;
+          currentProfile = null;
+          renderSignedOut();
+          message("authMessage","این حساب دسترسی مدیریت ندارد.","error");
+        }
+      }
+    }catch(err){ message("authMessage",friendlyError(err),"error"); }
+    finally{$("authSubmit").disabled=false;}
+  });
+
+  function friendlyError(err){
+    const m=err?.message || "خطای نامشخص";
+    if(/Invalid login credentials/i.test(m)) return "ایمیل یا رمز عبور اشتباه است.";
+    if(/Email not confirmed/i.test(m)) return "ابتدا ایمیل خود را تأیید کنید.";
+    if(/already registered/i.test(m)) return "این ایمیل قبلاً ثبت‌نام کرده است؛ وارد شوید.";
+    return m;
+  }
+
+  $("logoutBtn").addEventListener("click", async()=>{ await supabase.auth.signOut(); currentUser=null; currentProfile=null; renderSignedOut(); });
+  function renderSignedOut(){
+    show($("authSection"),true); show($("userSection"),false); show($("adminSection"),false); show($("logoutBtn"),false);
+    adminLoginMode=false; isSignup=false;
+    $("authTitle").textContent="ورود به حساب";
+    $("authSubmit").textContent="ورود";
+    $("adminEntry").textContent="ورود به بخش مدیریت";
+    $("toggleAuth").classList.remove("hidden");
+    $("toggleAuth").textContent="ساخت حساب جدید";
+    show($("nameField"),false);
+  }
+
+  async function refreshSession(){
+    const {data:{session}}=await supabase.auth.getSession();
+    if(!session){renderSignedOut();return;}
+    currentUser=session.user;
+    show($("authSection"),false); show($("logoutBtn"),true);
+    $("userEmail").textContent=currentUser.email || "";
+    show($("userSection"),true);
+    show($("adminSection"),false);
+    $("userMessage").textContent="در حال بررسی وضعیت حساب...";
+    const {data:profile,error}=await supabase.from("profiles").select("id,username,role,status,pdf_viewed_at").eq("id",currentUser.id).maybeSingle();
+    if(error || !profile){
+      message("userMessage","اطلاعات حساب پیدا نشد. یک بار خارج شوید و دوباره وارد شوید. اگر مشکل ادامه داشت، تنظیمات پایگاه داده باید بررسی شود.","error");
+      return;
+    }
+    currentProfile=profile;
+    if(profile.role==="admin"){
+      show($("adminSection"),true);
+      await loadAdmin();
+      $("userMessage").textContent="با حساب مدیر وارد شده‌اید.";
+      show($("pdfArea"),false);
+      return;
+    }
+    show($("adminSection"),false);
+    if(profile.status==="pending"){
+      message("userMessage","ایمیل شما تأیید شده است، اما حساب هنوز در انتظار تأیید مدیر است.");
+    }else if(profile.status==="rejected"){
+      message("userMessage","درخواست حساب شما تأیید نشده است. با مدیر سامانه تماس بگیرید.","error");
+    }else if(profile.pdf_viewed_at){
+      message("userMessage","مجوز مشاهده PDF این حساب قبلاً استفاده شده است.");
+    }else{
+      message("userMessage","حساب شما تأیید شده است. امکان یک‌بار مشاهده فایل وجود دارد.","ok");
+      show($("pdfArea"),true);
+    }
+  }
+
+  $("openPdfBtn").addEventListener("click", async()=>{
+    // بازکردن پنجره در همان رویداد کلیک برای جلوگیری از مسدودشدن popup در موبایل
+    const win=window.open("about:blank","_blank");
+    $("openPdfBtn").disabled=true;
+    try{
+      const {data,error}=await supabase.functions.invoke("pdf-access",{body:{}});
+      if(error) throw error;
+      if(!data?.url) throw new Error(data?.error || "لینک فایل دریافت نشد.");
+      if(win) win.location.href=data.url; else location.href=data.url;
+      message("userMessage","مجوز دسترسی صادر شد. لینک فایل موقت است.","ok");
+      show($("pdfArea"),false);
+    }catch(err){
+      if(win) win.close();
+      message("userMessage",friendlyError(err),"error");
+      $("openPdfBtn").disabled=false;
+    }
+  });
+
+  document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));
+    show($("usersTab"),btn.dataset.tab==="usersTab");
+    show($("settingsTab"),btn.dataset.tab==="settingsTab");
+  }));
+
+  function adminMsg(text,type="ok"){message("adminMessage",text,type);}
+  async function loadAdmin(){
+    try{
+      const [{data:users,error:userErr},{data:settings,error:settingsErr}] = await Promise.all([
+        supabase.from("profiles").select("id,username,role,status,pdf_viewed_at,created_at").order("created_at",{ascending:false}),
+        supabase.from("app_settings").select("auto_approve_users,current_pdf_name,current_pdf_path").eq("id",1).single()
+      ]);
+      if(userErr) throw userErr;
+      if(settingsErr) throw settingsErr;
+      $("autoApprove").checked=!!settings.auto_approve_users;
+      $("currentPdf").textContent=settings.current_pdf_name ? "فایل فعال: "+settings.current_pdf_name : "هنوز فایلی ثبت نشده است.";
+      $("usersList").innerHTML = users.filter(u=>u.role!=="admin").map(u=>{
+        const statusClass=u.status==="approved"?"approved":u.status==="rejected"?"rejected":"pending";
+        const statusText=u.status==="approved"?"تأییدشده":u.status==="rejected"?"ردشده":"در انتظار";
+        const viewed=u.pdf_viewed_at ? "مشاهده مصرف شده" : "مشاهده نشده";
+        return `<div class="row"><div class="user-meta"><strong>${escapeHtml(u.username || "کاربر")}</strong><div class="small">${escapeHtml(u.id)}</div><span class="pill ${statusClass}">${statusText}</span> <span class="pill">${viewed}</span></div><div class="user-actions"><button class="success" data-action="approve" data-id="${u.id}">تأیید</button><button class="danger" data-action="reject" data-id="${u.id}">رد</button><button class="warning" data-action="reset" data-id="${u.id}">بازنشانی مشاهده</button></div></div>`;
+      }).join("") || '<div class="muted">هنوز کاربری ثبت‌نام نکرده است.</div>';
+      $("usersList").querySelectorAll("button[data-action]").forEach(btn=>btn.addEventListener("click",()=>updateUser(btn.dataset.id,btn.dataset.action)));
+    }catch(err){adminMsg("خطا در بارگذاری پنل: "+friendlyError(err),"error");}
+  }
+
+  async function updateUser(id,action){
+    const updates = action==="approve" ? {status:"approved"} : action==="reject" ? {status:"rejected"} : {pdf_viewed_at:null};
+    const labels={approve:"حساب تأیید شد.",reject:"حساب رد شد.",reset:"مجوز مشاهده این حساب بازنشانی شد."};
+    try{
+      const {error}=await supabase.from("profiles").update(updates).eq("id",id);
+      if(error) throw error;
+      adminMsg(labels[action]);
+      await loadAdmin();
+    }catch(err){adminMsg("عملیات انجام نشد: "+friendlyError(err),"error");}
+  }
+
+  $("refreshUsers").addEventListener("click",loadAdmin);
+  $("saveAutoApprove").addEventListener("click",async()=>{
+    $("saveAutoApprove").disabled=true;
+    try{
+      const {error}=await supabase.from("app_settings").update({auto_approve_users:$("autoApprove").checked}).eq("id",1);
+      if(error) throw error;
+      adminMsg("تنظیم تأیید خودکار ذخیره شد. این تغییر فقط برای حساب‌های جدید است.");
+    }catch(err){adminMsg("ذخیره تنظیم انجام نشد: "+friendlyError(err),"error");}
+    finally{$("saveAutoApprove").disabled=false;}
+  });
+
+  $("uploadPdfBtn").addEventListener("click",async()=>{
+    const file=$("pdfFile").files[0];
+    if(!file){adminMsg("ابتدا یک فایل PDF انتخاب کنید.","error");return;}
+    if(file.type!=="application/pdf" && !file.name.toLowerCase().endsWith(".pdf")){adminMsg("فقط فایل PDF مجاز است.","error");return;}
+    if(file.size>50*1024*1024){adminMsg("حجم فایل بیشتر از ۵۰ مگابایت است. فایل کوچک‌تری انتخاب کنید.","error");return;}
+    $("uploadPdfBtn").disabled=true;
+    try{
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path=`documents/${Date.now()}-${safeName}`;
+      const {error:uploadError}=await supabase.storage.from("private-documents").upload(path,file,{contentType:"application/pdf",upsert:false});
+      if(uploadError) throw uploadError;
+      const {error:updateError}=await supabase.from("app_settings").update({current_pdf_path:path,current_pdf_name:file.name,updated_at:new Date().toISOString()}).eq("id",1);
+      if(updateError) throw updateError;
+      adminMsg("PDF جدید بارگذاری و فعال شد. وضعیت مشاهده کاربران تغییر نکرد.");
+      $("pdfFile").value="";
+      await loadAdmin();
+    }catch(err){adminMsg("بارگذاری PDF ناموفق بود: "+friendlyError(err),"error");}
+    finally{$("uploadPdfBtn").disabled=false;}
+  });
+
+  supabase.auth.onAuthStateChange((_event)=>{ refreshSession(); });
+  await refreshSession();
+</script>
+</body>
+</html>
